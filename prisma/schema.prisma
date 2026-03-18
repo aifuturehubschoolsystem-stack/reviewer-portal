@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String     @id @default(uuid())
+  email           String?    @unique
+  username        String     @unique
+  dateOfBirth     DateTime?
+  passwordHash    String
+  isPremium       Boolean    @default(false)
+  trialStartedAt  DateTime?
+  trialEndsAt     DateTime?
+  role            String     @default("STUDENT")
+  displayName     String?
+  avatarUrl       String?
+  upgradedBy      String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  submittedTasks  UserTask[] @relation("StudentTasks")
+  reviewedTasks   UserTask[] @relation("ReviewerTasks")
+  attendance      Attendance[]
+}
+
+model Task {
+  id          String     @id @default(uuid())
+  dayNumber   Int
+  title       String
+  description String?
+  taskType    String
+  points      Int        @default(10)
+  createdAt   DateTime   @default(now())
+
+  userTasks   UserTask[]
+}
+
+model UserTask {
+  id           String    @id @default(uuid())
+  studentId    String
+  taskId       String
+  reviewStatus String    @default("PENDING")
+  content      String?
+  videoUrl     String?
+  tiktokUrl    String?
+  facebookUrl  String?
+  linkedinUrl  String?
+  fileUrl      String?
+  feedback     String?
+  reviewerId   String?
+  reviewedAt   DateTime?
+  submittedAt  DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  student  User  @relation("StudentTasks", fields: [studentId], references: [id])
+  reviewer User? @relation("ReviewerTasks", fields: [reviewerId], references: [id])
+  task     Task  @relation(fields: [taskId], references: [id])
+}
+
+model Attendance {
+  id        String    @id @default(uuid())
+  userId    String
+  date      DateTime
+  checkIn   DateTime?
+  checkOut  DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+}

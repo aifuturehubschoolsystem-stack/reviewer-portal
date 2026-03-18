@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  images: {
+    remotePatterns: [],
+  },
+  // Restarting to pick up .env changes
 };
 
 export default nextConfig;
