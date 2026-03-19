@@ -1,11 +1,15 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: [
+    "bcryptjs",
+    "@prisma/client",
+    "prisma",
+  ],
   reactCompiler: true,
   images: {
     remotePatterns: [],
   },
-  // Restarting to pick up .env changes
-};
+}
 
-export default nextConfig;
+export default nextConfig

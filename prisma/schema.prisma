@@ -3,29 +3,34 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
-  id              String     @id @default(uuid())
-  email           String?    @unique
-  username        String     @unique
-  dateOfBirth     DateTime?
-  passwordHash    String
-  isPremium       Boolean    @default(false)
-  trialStartedAt  DateTime?
-  trialEndsAt     DateTime?
-  role            String     @default("STUDENT")
-  displayName     String?
-  avatarUrl       String?
-  upgradedBy      String?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  id             String       @id @default(uuid())
+  email          String?      @unique
+  username       String       @unique
+  dateOfBirth    DateTime?
+  passwordHash   String
+  isPremium      Boolean      @default(false)
+  trialStartedAt DateTime?
+  trialEndsAt    DateTime?
+  role           String       @default("STUDENT")
+  displayName    String?
+  avatarUrl      String?
+  upgradedBy     String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
-  submittedTasks  UserTask[] @relation("StudentTasks")
-  reviewedTasks   UserTask[] @relation("ReviewerTasks")
-  attendance      Attendance[]
+  submittedTasks UserTask[]   @relation("StudentTasks")
+  reviewedTasks  UserTask[]   @relation("ReviewerTasks")
+  attendance     Attendance[]
+
+  @@index([role])
+  @@index([email])
+  @@index([username])
 }
 
 model Task {
@@ -38,6 +43,9 @@ model Task {
   createdAt   DateTime   @default(now())
 
   userTasks   UserTask[]
+
+  @@unique([title, dayNumber])
+  @@index([dayNumber])
 }
 
 model UserTask {
@@ -57,9 +65,15 @@ model UserTask {
   submittedAt  DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  student  User  @relation("StudentTasks", fields: [studentId], references: [id])
+  student  User  @relation("StudentTasks", fields: [studentId], references: [id], onDelete: Cascade)
   reviewer User? @relation("ReviewerTasks", fields: [reviewerId], references: [id])
-  task     Task  @relation(fields: [taskId], references: [id])
+  task     Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, taskId])
+  @@index([studentId])
+  @@index([taskId])
+  @@index([reviewStatus])
+  @@index([studentId, reviewStatus])
 }
 
 model Attendance {
@@ -70,7 +84,9 @@ model Attendance {
   checkOut  DateTime?
   createdAt DateTime  @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
 }
